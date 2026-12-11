@@ -42,7 +42,10 @@ export default function Workspace({ user, onSignOut }) {
     })
   }, [user.email])
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: 'smooth' }), [messages])
+  useEffect(() => {
+    // Braces matter: newer Chrome returns a Promise from scrollIntoView, which React would treat as a cleanup fn.
+    endRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages])
 
   const runComparison = async () => {
     const r = evaluate(data.policy, data.patient, REVIEW_DATE)
@@ -97,18 +100,20 @@ export default function Workspace({ user, onSignOut }) {
           <div className="messages">
             {messages.map((m, i) => (
               <div key={i} className={`msg ${m.from}`}>
+                {m.from === 'bot' && (messages[i - 1]?.from === 'bot' ? <div className="bot-avatar ghost" /> : <div className="bot-avatar">🔥</div>)}
+                <div className="msg-body">
                 {m.text && <div className="bubble">{m.text}</div>}
                 {m.kind === 'record' && <RecordCard patient={data.patient} onOpen={() => setPane('record')} />}
                 {m.kind === 'criteria' && (
                   <button className="artifact-chip" onClick={() => setPane('criteria')}>
-                    <span className="chip-icon">📄</span>
+                    <span className="chip-icon doc">PA</span>
                     <span><b>{data.policy.drug}: PA criteria</b><br /><span className="muted small">{data.policy.criteria.length} criteria · {data.policy.payer}</span></span>
                     <span className="chip-open">Open</span>
                   </button>
                 )}
                 {m.kind === 'summary' && (
                   <button className="artifact-chip" onClick={() => setPane('comparison')}>
-                    <span className="chip-icon">✅</span>
+                    <span className={`chip-icon ${m.summary.notMet ? 'not' : m.summary.missing ? 'miss' : 'met'}`}>{m.summary.met}/{m.summary.total}</span>
                     <span>
                       <b>Comparison: {m.summary.verdict}</b><br />
                       <span className="small"><span className="s-met">{m.summary.met} met</span> · <span className="s-not">{m.summary.notMet} not met</span> · <span className="s-miss">{m.summary.missing} missing evidence</span></span>
@@ -121,6 +126,7 @@ export default function Workspace({ user, onSignOut }) {
                     <button className="btn primary" onClick={() => handle('Compare record against criteria')}>Compare record against criteria</button>
                   </div>
                 )}
+                </div>
               </div>
             ))}
             <div ref={endRef} />
