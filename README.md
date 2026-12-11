@@ -21,6 +21,13 @@ Without env vars it runs in **demo mode** (simulated login, bundled data). To us
    (Project Settings > API; the anon or publishable key, never the service_role/secret key).
 4. `npm run dev` and sign in. Each comparison run is saved to `comparison_runs`.
 
+## Deploy (GitHub Pages)
+
+Pushes to `main` build and deploy via `.github/workflows/pages.yml`.
+One-time: repo **Settings > Pages > Source: GitHub Actions**. Optional: add repository variables
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Settings > Secrets and variables > Actions > Variables);
+without them the site runs in demo mode. Live at https://cedarforestgiant.github.io/fireball-ant/
+
 ## Demo script
 
 1. Sign in. The chat shows Jordan Ellis's record card and the Zentrava criteria artifact.
