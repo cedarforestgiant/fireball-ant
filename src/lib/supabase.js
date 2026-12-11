@@ -1,0 +1,8 @@
+import { createClient } from '@supabase/supabase-js'
+
+const url = import.meta.env.VITE_SUPABASE_URL
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY
+
+// When env vars are missing the app runs in offline "demo mode" with bundled data and a fake login.
+export const supabase = url && key ? createClient(url, key) : null
+export const DEMO_MODE = !supabase
